@@ -2,6 +2,8 @@
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.runnables import RunnableLambda
+from studybuddy.llm import get_llm
+from studybuddy.schemas import FlashcardSet, QuizSet
 
 from studybuddy.llm import get_llm
 
@@ -42,3 +44,14 @@ study_chain = (
     | llm
     | StrOutputParser()
 )
+def make_flashcards(topic):
+    llm = get_llm()
+
+    card_maker = llm.with_structured_output(FlashcardSet)
+
+    result = card_maker.invoke(
+        f"Create exactly 5 beginner flashcards about {topic}. "
+        "Each card should have a question and a one-line answer."
+    )
+
+    return result
