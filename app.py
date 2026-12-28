@@ -3,16 +3,24 @@ import streamlit as st
 
 from langchain_core.messages import SystemMessage
 from studybuddy.chat import chat, SYSTEM_MESSAGE
+from studybuddy.chains import study_chain, summarise_chain
+from studybuddy.loaders import load_all
 
-st.set_page_config(page_title="StudyBuddy", page_icon="📚")
+# Page settings
+st.set_page_config(
+    page_title="StudyBuddy",
+    page_icon="📚"
+)
 
 st.title("📚 StudyBuddy")
 st.write("Your friendly AI study assistant!")
+
 # Sidebar
 st.sidebar.title("Study Tools")
 
 topic = st.sidebar.text_input("Enter a topic")
 
+# Explain button
 if st.sidebar.button("Explain"):
     if topic:
         with st.spinner("Preparing explanation..."):
@@ -25,6 +33,25 @@ if st.sidebar.button("Explain"):
         st.write(result)
     else:
         st.sidebar.warning("Please enter a topic.")
+
+# Summarise notes button
+if st.sidebar.button("Summarise my notes"):
+    with st.spinner("Loading and summarising your notes..."):
+        documents = load_all("data")
+
+        if documents:
+            text = "\n\n".join(
+                document.page_content for document in documents
+            )
+
+            summary = summarise_chain.invoke({
+                "text": text
+            })
+
+            st.subheader("Summary of My Notes")
+            st.write(summary)
+        else:
+            st.warning("No PDF or text files found in the data folder.")
 
 # Initialize chat history
 if "history" not in st.session_state:
