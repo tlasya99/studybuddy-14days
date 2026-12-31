@@ -1,6 +1,6 @@
 
 import streamlit as st
-
+from studybuddy.rag import rag_chain, get_sources
 from langchain_core.messages import SystemMessage
 from studybuddy.chat import chat, SYSTEM_MESSAGE
 from studybuddy.chains import study_chain, summarise_chain
